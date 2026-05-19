@@ -4,414 +4,543 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wojtiksowo – Serwer Minecraft</title>
-  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    :root {
+      --sky-top: #7cb7ff;
+      --sky-bot: #b9dcff;
+      --cloud: #ffffff;
+      --grass: #6aad42;
+      --grass-light: #88c95a;
+      --grass-dark: #3d6b24;
+      --dirt: #8a6240;
+      --dirt-dark: #5a3f28;
+
+      --card: #ffffff;
+      --card-border: #2a2a2a;
+      --ink: #1d1d1d;
+      --ink-soft: #555;
+      --muted: #888;
+
+      --yellow: #ffcc00;
+      --yellow-dark: #b88a00;
+      --green: #4ab84a;
+      --green-dark: #2a8a2a;
+      --red: #d63838;
+    }
+
+    html, body { height: 100%; }
+
     body {
-      background-color: #1a1a2e;
-      color: #fff;
-      font-family: 'Inter', sans-serif;
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+      color: var(--ink);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-weight: 600;
       min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       overflow-x: hidden;
     }
 
-    /* Animowane tło z pixelami */
-    .bg {
+    .pixel {
+      font-family: 'Press Start 2P', monospace;
+      font-weight: normal;
+      image-rendering: pixelated;
+      -webkit-font-smoothing: none;
+      font-smooth: never;
+    }
+
+    /* Pixelowe chmurki - animowane */
+    .clouds {
       position: fixed;
       inset: 0;
-      background:
-        linear-gradient(180deg, #0f0f23 0%, #1a1a2e 40%, #16213e 100%);
       z-index: 0;
-    }
-
-    .stars {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background-image:
-        radial-gradient(1px 1px at 10% 20%, #fff 0%, transparent 100%),
-        radial-gradient(1px 1px at 30% 60%, #fff 0%, transparent 100%),
-        radial-gradient(1px 1px at 50% 10%, #fff 0%, transparent 100%),
-        radial-gradient(1px 1px at 70% 80%, #fff 0%, transparent 100%),
-        radial-gradient(1px 1px at 90% 40%, #fff 0%, transparent 100%),
-        radial-gradient(1px 1px at 20% 90%, #fff 0%, transparent 100%),
-        radial-gradient(1px 1px at 60% 30%, #fff 0%, transparent 100%),
-        radial-gradient(1px 1px at 80% 70%, #fff 0%, transparent 100%),
-        radial-gradient(1px 1px at 15% 50%, #fff 0%, transparent 100%),
-        radial-gradient(1px 1px at 45% 85%, #fff 0%, transparent 100%);
-      opacity: 0.6;
-    }
-
-    /* Górna trawa jak w MC */
-    .grass-top {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 80px;
-      background: linear-gradient(180deg, #5d8a3c 0%, #4a7a2e 60%, #3d6b24 100%);
-      display: flex;
-      align-items: flex-end;
+      pointer-events: none;
       overflow: hidden;
     }
 
-    .grass-top::after {
-      content: '';
-      display: block;
-      width: 100%;
-      height: 20px;
-      background: #7a5c3a;
+    .cloud {
+      position: absolute;
+      background: var(--cloud);
+      box-shadow:
+        16px 0 0 var(--cloud),
+        32px 0 0 var(--cloud),
+        48px 0 0 var(--cloud),
+        16px -16px 0 var(--cloud),
+        32px -16px 0 var(--cloud),
+        64px 0 0 var(--cloud),
+        48px -16px 0 var(--cloud);
+      width: 16px;
+      height: 16px;
+      opacity: 0.9;
+      animation: drift linear infinite;
     }
 
-    /* Pixelowy wzór trawy */
-    .grass-pixels {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 40px;
-      background-image: repeating-linear-gradient(
-        90deg,
-        #6aad42 0px, #6aad42 16px,
-        #5d8a3c 16px, #5d8a3c 32px
-      );
-      opacity: 0.5;
+    .cloud.c1 { top: 8%;  left: -120px; animation-duration: 65s; transform: scale(1.2); }
+    .cloud.c2 { top: 20%; left: -200px; animation-duration: 90s; animation-delay: -30s; transform: scale(0.9); opacity: 0.7; }
+    .cloud.c3 { top: 35%; left: -160px; animation-duration: 75s; animation-delay: -10s; transform: scale(1.4); }
+    .cloud.c4 { top: 5%;  left: -180px; animation-duration: 110s; animation-delay: -60s; transform: scale(0.8); opacity: 0.6; }
+    .cloud.c5 { top: 28%; left: -140px; animation-duration: 85s; animation-delay: -45s; transform: scale(1.1); opacity: 0.8; }
+
+    @keyframes drift {
+      from { transform: translateX(0) scale(var(--s, 1)); }
+      to   { transform: translateX(calc(100vw + 240px)) scale(var(--s, 1)); }
     }
 
     main {
       position: relative;
-      z-index: 3;
-      max-width: 760px;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px 80px;
+      max-width: 560px;
+      width: 100%;
       margin: 0 auto;
-      padding: 48px 24px 80px;
-    }
-
-    /* Logo/Tytuł */
-    .title-block {
       text-align: center;
-      margin-bottom: 48px;
     }
 
-    .title-block .crown {
-      font-size: 56px;
-      display: block;
-      margin-bottom: 16px;
-      filter: drop-shadow(0 0 20px rgba(255, 200, 0, 0.5));
-      animation: float 3s ease-in-out infinite;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-
-    .title-block h1 {
+    /* Tytuł */
+    .logo {
       font-family: 'Press Start 2P', monospace;
-      font-size: clamp(20px, 5vw, 36px);
-      color: #f9c74f;
+      font-weight: normal;
+      font-size: clamp(40px, 11vw, 68px);
+      color: var(--yellow);
       text-shadow:
-        3px 3px 0 #d4a017,
-        6px 6px 0 rgba(0,0,0,0.4);
-      line-height: 1.4;
-      letter-spacing: 2px;
-    }
-
-    .title-block .subtitle {
-      margin-top: 16px;
-      font-size: 14px;
-      color: #a8d8a8;
+        5px 5px 0 var(--yellow-dark),
+        10px 10px 0 rgba(0,0,0,0.25);
       letter-spacing: 3px;
-      text-transform: uppercase;
+      line-height: 1;
+      margin-bottom: 20px;
+      -webkit-font-smoothing: none;
+      font-smooth: never;
     }
 
-    /* Karta połączenia */
-    .connect-card {
-      background: linear-gradient(135deg, #1e3a5f 0%, #152d4a 100%);
-      border: 3px solid #2ecc71;
-      border-radius: 12px;
-      padding: 36px;
+    .tagline {
+      font-size: 14px;
+      color: #2a4a78;
+      letter-spacing: 4px;
       margin-bottom: 32px;
-      box-shadow:
-        0 0 30px rgba(46, 204, 113, 0.15),
-        inset 0 1px 0 rgba(255,255,255,0.05);
+      text-transform: uppercase;
+      font-weight: 700;
     }
 
-    .connect-card h2 {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 11px;
-      color: #2ecc71;
-      letter-spacing: 2px;
+    /* Postacie pixel art - pasek */
+    .scene {
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 18px;
       margin-bottom: 28px;
-      text-transform: uppercase;
+      height: 80px;
+      flex-wrap: nowrap;
     }
 
-    .server-data {
+    .scene svg {
+      height: 80px;
+      width: auto;
+      image-rendering: pixelated;
+      animation: bob 2.6s ease-in-out infinite;
+    }
+    .scene svg:nth-child(2) { animation-delay: .3s; }
+    .scene svg:nth-child(3) { animation-delay: .6s; }
+    .scene svg:nth-child(4) { animation-delay: .9s; }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    /* Karta */
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 4px solid var(--card-border);
+      padding: 24px 18px;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.25);
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      color: var(--ink);
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    /* IP + Port w dwóch kolumnach */
+    .server-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
+      grid-template-columns: 2fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
     }
 
-    @media (max-width: 500px) {
-      .server-data { grid-template-columns: 1fr; }
+    @media (max-width: 460px) {
+      .server-grid { grid-template-columns: 1fr; }
     }
 
-    .data-item label {
+    .field { text-align: left; }
+
+    .field-label {
       display: block;
-      font-size: 10px;
-      color: #7f8c8d;
-      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--muted);
       letter-spacing: 2px;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      font-weight: 700;
     }
 
-    .data-item .value {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 13px;
-      color: #fff;
-      background: rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 6px;
-      padding: 12px 16px;
+    .field-value {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Inter', system-ui, sans-serif;
+      font-weight: 700;
+      font-size: clamp(16px, 4.5vw, 20px);
+      color: var(--ink);
+      background: #f4f4f4;
+      border: 3px solid var(--card-border);
+      padding: 16px 10px;
       cursor: pointer;
-      transition: all 0.2s;
-      position: relative;
+      transition: background .15s, color .15s, transform .05s;
+      user-select: all;
+      min-height: 54px;
       word-break: break-all;
+      text-align: center;
+      box-shadow: 0 3px 0 #000;
+      letter-spacing: 1px;
     }
 
-    .data-item .value:hover {
-      border-color: #2ecc71;
-      background: rgba(46, 204, 113, 0.1);
+    .field-value:hover {
+      background: var(--yellow);
+      color: #000;
+    }
+    .field-value:active {
+      transform: translateY(3px);
+      box-shadow: 0 0 0 #000;
     }
 
-    .copy-hint {
-      display: block;
-      font-size: 9px;
-      color: #2ecc71;
-      margin-top: 4px;
-      opacity: 0;
-      transition: opacity 0.2s;
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      margin-top: 8px;
+      text-transform: uppercase;
+      font-weight: 600;
     }
 
-    .data-item:hover .copy-hint { opacity: 1; }
+    .status-row {
+      display: flex;
+      justify-content: center;
+      padding-top: 18px;
+      margin-top: 14px;
+      border-top: 3px solid #eee;
+    }
 
-    /* Wersja badge */
-    .version-badge {
+    .status {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(241, 196, 15, 0.15);
-      border: 1px solid #f1c40f;
-      border-radius: 100px;
-      padding: 8px 16px;
-      margin-top: 20px;
-      font-size: 11px;
-      color: #f1c40f;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--green-dark);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 700;
     }
-
-    .version-badge .dot {
-      width: 8px;
-      height: 8px;
-      background: #2ecc71;
-      border-radius: 50%;
-      animation: pulse 2s infinite;
+    .status .dot {
+      width: 10px; height: 10px;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: blink 1.6s infinite;
     }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(0.8); }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
     }
 
     /* Instrukcja */
-    .steps-card {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
-      padding: 32px;
-      margin-bottom: 32px;
-    }
-
-    .steps-card h2 {
-      font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      color: #a8d8a8;
-      letter-spacing: 2px;
-      margin-bottom: 24px;
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
     }
 
     .step {
       display: flex;
-      gap: 16px;
-      margin-bottom: 16px;
-      align-items: flex-start;
+      align-items: center;
+      gap: 14px;
     }
 
     .step-num {
-      width: 32px;
-      height: 32px;
-      background: #2ecc71;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      background: var(--yellow);
       color: #000;
-      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 12px;
-      flex-shrink: 0;
+      font-size: 18px;
+      font-weight: 800;
+      border: 3px solid var(--card-border);
+      box-shadow: 0 3px 0 #000;
     }
 
     .step-text {
-      padding-top: 6px;
-      font-size: 14px;
-      color: #bdc3c7;
-      line-height: 1.6;
+      font-size: 15px;
+      color: var(--ink);
+      letter-spacing: 0;
+      line-height: 1.5;
+      font-weight: 500;
     }
 
-    .step-text strong { color: #fff; }
+    .step-text b { color: var(--ink); }
 
-    /* Info boks */
-    .info-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      margin-bottom: 32px;
+    .step-text a {
+      color: var(--green-dark);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--green-dark);
     }
+    .step-text a:hover { color: var(--green); }
 
-    @media (max-width: 500px) {
-      .info-grid { grid-template-columns: 1fr; }
+    /* Ziemia + trawa na dole */
+    .ground {
+      position: relative;
+      z-index: 1;
+      height: 80px;
+      background: linear-gradient(180deg, var(--dirt) 0%, var(--dirt-dark) 100%);
+      width: 100%;
+      flex-shrink: 0;
     }
-
-    .info-box {
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 10px;
-      padding: 20px 16px;
-      text-align: center;
+    .ground::before {
+      content: '';
+      position: absolute;
+      top: -22px;
+      left: 0; right: 0;
+      height: 22px;
+      background: linear-gradient(180deg, var(--grass-light) 0%, var(--grass) 60%, var(--grass-dark) 100%);
     }
-
-    .info-box .icon { font-size: 28px; margin-bottom: 8px; display: block; }
-    .info-box .label { font-size: 10px; color: #7f8c8d; text-transform: uppercase; letter-spacing: 1px; }
-    .info-box .val { font-size: 13px; color: #fff; font-weight: 600; margin-top: 4px; }
-
-    /* Footer */
-    footer {
-      text-align: center;
-      color: #34495e;
-      font-size: 11px;
-      margin-top: 48px;
+    .ground::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      left: 0; right: 0;
+      height: 8px;
+      background-image:
+        linear-gradient(90deg,
+          var(--grass-dark) 0 16px, var(--dirt) 16px 32px,
+          var(--grass-dark) 32px 48px, var(--dirt) 48px 64px);
+      background-size: 64px 8px;
+      background-repeat: repeat-x;
     }
 
     /* Toast */
     .toast {
       position: fixed;
-      bottom: 32px;
       left: 50%;
-      transform: translateX(-50%) translateY(100px);
-      background: #2ecc71;
-      color: #000;
-      font-family: 'Press Start 2P', monospace;
-      font-size: 10px;
-      padding: 12px 24px;
-      border-radius: 8px;
-      transition: transform 0.3s;
+      bottom: 120px;
+      transform: translateX(-50%);
+      background: var(--green);
+      border: 3px solid var(--card-border);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 14px 24px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
       z-index: 999;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.3);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .2s ease-out, transform .25s ease-out, visibility .2s;
+    }
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(-8px);
     }
 
-    .toast.show { transform: translateX(-50%) translateY(0); }
+    /* Mobile - obetnij boki */
+    @media (max-width: 480px) {
+      main { padding: 28px 8px 64px; }
+      .card { padding: 20px 12px; }
+      .step { gap: 12px; }
+      .step-num { width: 36px; height: 36px; font-size: 16px; }
+      .step-text { font-size: 14px; }
+      .scene { gap: 10px; height: 64px; }
+      .scene svg { height: 64px; }
+      .logo { text-shadow: 4px 4px 0 var(--yellow-dark), 8px 8px 0 rgba(0,0,0,0.25); }
+    }
   </style>
 </head>
 <body>
-  <div class="bg"></div>
-  <div class="stars"></div>
-
-  <div class="grass-top">
-    <div class="grass-pixels"></div>
+  <div class="clouds" aria-hidden="true">
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="cloud c4"></div>
+    <div class="cloud c5"></div>
   </div>
 
   <main>
-    <div class="title-block">
-      <span class="crown">⛏️</span>
-      <h1>WOJTIKSOWO</h1>
-      <p class="subtitle">Prywatny serwer Minecraft</p>
+    <h1 class="logo">WOJTIKSOWO</h1>
+    <p class="tagline">PRYWATNY SERWER MINECRAFT</p>
+
+    <!-- Postacie pixel art -->
+    <div class="scene" aria-hidden="true">
+      <!-- STEVE -->
+      <svg viewBox="0 0 10 16" shape-rendering="crispEdges">
+        <!-- głowa -->
+        <rect x="2" y="0" width="6" height="6" fill="#a06f4a"/>
+        <rect x="2" y="0" width="6" height="2" fill="#4d3a26"/>
+        <rect x="3" y="2" width="1" height="1" fill="#fff"/>
+        <rect x="4" y="2" width="1" height="1" fill="#3a6ea5"/>
+        <rect x="6" y="2" width="1" height="1" fill="#fff"/>
+        <rect x="7" y="2" width="1" height="1" fill="#3a6ea5"/>
+        <rect x="3" y="4" width="4" height="1" fill="#7a4e2e"/>
+        <!-- ciało -->
+        <rect x="3" y="6" width="4" height="5" fill="#3ab4d6"/>
+        <rect x="2" y="6" width="1" height="5" fill="#a06f4a"/>
+        <rect x="7" y="6" width="1" height="5" fill="#a06f4a"/>
+        <!-- nogi -->
+        <rect x="3" y="11" width="2" height="5" fill="#2a3f7a"/>
+        <rect x="5" y="11" width="2" height="5" fill="#2a3f7a"/>
+      </svg>
+
+      <!-- CREEPER -->
+      <svg viewBox="0 0 10 16" shape-rendering="crispEdges">
+        <!-- głowa -->
+        <rect x="2" y="0" width="6" height="6" fill="#5cb84a"/>
+        <rect x="3" y="2" width="1" height="2" fill="#000"/>
+        <rect x="6" y="2" width="1" height="2" fill="#000"/>
+        <rect x="4" y="4" width="2" height="1" fill="#000"/>
+        <rect x="4" y="5" width="1" height="1" fill="#000"/>
+        <rect x="5" y="5" width="1" height="1" fill="#000"/>
+        <!-- ciało -->
+        <rect x="3" y="6" width="4" height="5" fill="#5cb84a"/>
+        <!-- nogi -->
+        <rect x="3" y="11" width="2" height="5" fill="#5cb84a"/>
+        <rect x="5" y="11" width="2" height="5" fill="#5cb84a"/>
+        <!-- detale (ciemniejsze pixele) -->
+        <rect x="2" y="0" width="1" height="6" fill="#4aa83a"/>
+        <rect x="2" y="6" width="1" height="2" fill="#4aa83a"/>
+      </svg>
+
+      <!-- ŚWINKA -->
+      <svg viewBox="0 0 14 12" shape-rendering="crispEdges">
+        <!-- ciało -->
+        <rect x="2" y="3" width="10" height="6" fill="#f5a8b8"/>
+        <!-- głowa -->
+        <rect x="10" y="2" width="4" height="5" fill="#f5a8b8"/>
+        <!-- nos -->
+        <rect x="13" y="4" width="1" height="2" fill="#d68497"/>
+        <!-- oko -->
+        <rect x="11" y="3" width="1" height="1" fill="#000"/>
+        <!-- nogi -->
+        <rect x="3" y="9" width="2" height="3" fill="#f5a8b8"/>
+        <rect x="9" y="9" width="2" height="3" fill="#f5a8b8"/>
+        <!-- ogon -->
+        <rect x="1" y="4" width="1" height="2" fill="#f5a8b8"/>
+        <!-- detale ciemniejsze -->
+        <rect x="2" y="3" width="10" height="1" fill="#e493a5"/>
+      </svg>
+
+      <!-- BLOK TRAWY -->
+      <svg viewBox="0 0 12 12" shape-rendering="crispEdges">
+        <!-- trawa góra -->
+        <rect x="0" y="0" width="12" height="3" fill="#6aad42"/>
+        <rect x="0" y="0" width="12" height="1" fill="#88c95a"/>
+        <rect x="1" y="2" width="1" height="1" fill="#88c95a"/>
+        <rect x="4" y="2" width="1" height="1" fill="#88c95a"/>
+        <rect x="8" y="2" width="1" height="1" fill="#88c95a"/>
+        <!-- ziemia -->
+        <rect x="0" y="3" width="12" height="9" fill="#8a6240"/>
+        <rect x="2" y="5" width="2" height="1" fill="#6e4d33"/>
+        <rect x="7" y="4" width="1" height="2" fill="#6e4d33"/>
+        <rect x="5" y="8" width="2" height="1" fill="#6e4d33"/>
+        <rect x="9" y="7" width="2" height="2" fill="#6e4d33"/>
+        <rect x="1" y="9" width="1" height="2" fill="#6e4d33"/>
+      </svg>
     </div>
 
-    <div class="connect-card">
-      <h2>🔗 Dołącz do gry</h2>
-      <div class="server-data">
-        <div class="data-item">
-          <label>Adres serwera</label>
-          <div class="value" onclick="copy('141.227.165.37')">141.227.165.37</div>
-          <span class="copy-hint">kliknij aby skopiować</span>
+    <!-- Karta: Adres serwera -->
+    <div class="card">
+      <p class="card-title">ADRES SERWERA</p>
+
+      <div class="server-grid">
+        <div class="field">
+          <span class="field-label">IP</span>
+          <div class="field-value" data-copy="141.227.165.37">141.227.165.37</div>
         </div>
-        <div class="data-item">
-          <label>Port</label>
-          <div class="value" onclick="copy('25565')">25565</div>
-          <span class="copy-hint">kliknij aby skopiować</span>
+        <div class="field">
+          <span class="field-label">PORT</span>
+          <div class="field-value" data-copy="25565">25565</div>
         </div>
       </div>
-      <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
-        <div class="version-badge">
+      <p class="hint">KLIKNIJ POLE, ABY SKOPIOWAĆ</p>
+
+      <div class="status-row">
+        <div class="status">
           <span class="dot"></span>
-          Minecraft Java 1.21.11
-        </div>
-        <div class="version-badge" style="border-color: #3498db; color: #3498db;">
-          🌍 Świat: Wojtiksowo
+          <span>JAVA 1.21.11 · ONLINE</span>
         </div>
       </div>
     </div>
 
-    <div class="info-grid">
-      <div class="info-box">
-        <span class="icon">⚔️</span>
-        <div class="label">Tryb</div>
-        <div class="val">Survival</div>
-      </div>
-      <div class="info-box">
-        <span class="icon">🕊️</span>
-        <div class="label">PvP</div>
-        <div class="val">Wyłączone</div>
-      </div>
-      <div class="info-box">
-        <span class="icon">👥</span>
-        <div class="label">Maks. graczy</div>
-        <div class="val">10</div>
-      </div>
-    </div>
-
-    <div class="steps-card">
-      <h2>📖 Jak dołączyć?</h2>
-      <div class="step">
-        <div class="step-num">1</div>
-        <div class="step-text">Zainstaluj <strong>Minecraft Java Edition</strong> (minecraft.net) i uruchom launcher</div>
-      </div>
-      <div class="step">
-        <div class="step-num">2</div>
-        <div class="step-text">Wybierz wersję <strong>1.21.11</strong> i wejdź do gry</div>
-      </div>
-      <div class="step">
-        <div class="step-num">3</div>
-        <div class="step-text">Kliknij <strong>Multiplayer → Add Server</strong> i wpisz adres powyżej</div>
-      </div>
-      <div class="step">
-        <div class="step-num">4</div>
-        <div class="step-text">Napisz do <strong>Wojtiksa</strong> żeby dodał Cię do whitelist!</div>
+    <!-- Karta: Jak dołączyć -->
+    <div class="card">
+      <p class="card-title">JAK DOŁĄCZYĆ</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-text">Pobierz <b>Minecraft Java Edition</b> z <a href="https://www.minecraft.net" target="_blank" rel="noopener">minecraft.net</a></div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-text">W grze: <b>Multiplayer → Add Server</b>, wpisz IP i port</div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-text">Podaj <b>Wojtkowi</b> swoją nazwę gracza, żeby dodał Cię do whitelist</div>
+        </div>
       </div>
     </div>
-
-    <footer>
-      &copy; 2026 Wojtiksowo · Prywatny serwer · Tylko dla zaproszonych
-    </footer>
   </main>
 
-  <div class="toast" id="toast">Skopiowano!</div>
+  <div class="ground"></div>
+
+  <div class="toast" id="toast">SKOPIOWANO!</div>
 
   <script>
-    function copy(text) {
-      navigator.clipboard.writeText(text).then(() => {
-        const t = document.getElementById('toast');
-        t.classList.add('show');
-        setTimeout(() => t.classList.remove('show'), 2000);
+    document.querySelectorAll('.field-value').forEach(el => {
+      el.addEventListener('click', () => {
+        const text = el.getAttribute('data-copy');
+        navigator.clipboard.writeText(text).then(() => {
+          const t = document.getElementById('toast');
+          t.classList.add('show');
+          clearTimeout(window.__toastTimer);
+          window.__toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+        }).catch(() => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        });
       });
-    }
+    });
   </script>
 </body>
 </html>
