@@ -11,90 +11,216 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --sky-top: #7cb7ff;
-      --sky-bot: #b9dcff;
-      --cloud: #ffffff;
       --grass: #6aad42;
       --grass-light: #88c95a;
       --grass-dark: #3d6b24;
       --dirt: #8a6240;
       --dirt-dark: #5a3f28;
+      --stone: #7d7d7d;
+      --stone-dark: #5a5a5a;
+      --deepstone: #3a3a3e;
+      --deepstone-dark: #25252a;
+      --bedrock: #1a1a1a;
+      --lava: #ff7a1c;
+      --lava-bright: #ffd166;
 
       --card: #ffffff;
       --card-border: #2a2a2a;
       --ink: #1d1d1d;
-      --ink-soft: #555;
       --muted: #888;
 
       --yellow: #ffcc00;
       --yellow-dark: #b88a00;
       --green: #4ab84a;
       --green-dark: #2a8a2a;
-      --red: #d63838;
     }
 
     html, body { height: 100%; }
 
     body {
-      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bot) 100%);
+      background: #0d0d12;
       color: var(--ink);
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', system-ui, sans-serif;
       font-weight: 600;
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       overflow-x: hidden;
     }
 
-    .pixel {
-      font-family: 'Press Start 2P', monospace;
-      font-weight: normal;
-      image-rendering: pixelated;
-      -webkit-font-smoothing: none;
-      font-smooth: never;
+    /* ===== NIEBO + CYKL DNIA/NOCY ===== */
+    .sky {
+      position: relative;
+      min-height: 100vh;
+      overflow: hidden;
+      animation: dayNight 90s linear infinite;
+      background: linear-gradient(180deg, #7cb7ff 0%, #b9dcff 100%);
     }
 
-    /* Pixelowe chmurki - animowane */
-    .clouds {
-      position: fixed;
+    @keyframes dayNight {
+      0%   { background: linear-gradient(180deg, #7cb7ff 0%, #b9dcff 100%); } /* dzień */
+      30%  { background: linear-gradient(180deg, #5fa0e0 0%, #b9d8ff 100%); } /* dzień */
+      40%  { background: linear-gradient(180deg, #f3823a 0%, #ffc97a 100%); } /* zachód */
+      50%  { background: linear-gradient(180deg, #5a3a7a 0%, #ff8855 100%); } /* zmierzch */
+      60%  { background: linear-gradient(180deg, #0d1a4a 0%, #2a2f5e 100%); } /* noc */
+      85%  { background: linear-gradient(180deg, #0d1a4a 0%, #2a2f5e 100%); } /* noc */
+      92%  { background: linear-gradient(180deg, #ff8855 0%, #ffc97a 100%); } /* świt */
+      100% { background: linear-gradient(180deg, #7cb7ff 0%, #b9dcff 100%); } /* dzień */
+    }
+
+    /* Słońce */
+    .sun, .moon {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      image-rendering: pixelated;
+      top: 50%;
+      left: 50%;
+      transform-origin: 0 200px;
+    }
+    .sun {
+      background: #fff5b5;
+      box-shadow: 0 0 24px rgba(255, 240, 140, 0.6);
+      animation: sunPath 90s linear infinite;
+    }
+    .moon {
+      background: #e8e8ff;
+      box-shadow: 0 0 20px rgba(220, 220, 255, 0.5),
+        inset -8px 0 0 0 #aaaad0;
+      animation: moonPath 90s linear infinite;
+    }
+
+    @keyframes sunPath {
+      0%   { transform: translate(-28px, 80px) rotate(-90deg) translate(0, -300px) rotate(90deg); opacity: 1; }
+      40%  { transform: translate(-28px, 80px) rotate(90deg) translate(0, -300px) rotate(-90deg); opacity: 1; }
+      45%  { opacity: 0; }
+      90%  { opacity: 0; }
+      95%  { transform: translate(-28px, 80px) rotate(-100deg) translate(0, -300px) rotate(100deg); opacity: 0; }
+      100% { transform: translate(-28px, 80px) rotate(-90deg) translate(0, -300px) rotate(90deg); opacity: 1; }
+    }
+    @keyframes moonPath {
+      0%   { opacity: 0; }
+      45%  { opacity: 0; }
+      50%  { transform: translate(-28px, 80px) rotate(-90deg) translate(0, -300px) rotate(90deg); opacity: 1; }
+      90%  { transform: translate(-28px, 80px) rotate(90deg) translate(0, -300px) rotate(-90deg); opacity: 1; }
+      95%  { opacity: 0; }
+      100% { opacity: 0; }
+    }
+
+    /* Gwiazdy nocą */
+    .stars {
+      position: absolute;
       inset: 0;
-      z-index: 0;
+      pointer-events: none;
+      background-image:
+        radial-gradient(1px 1px at 10% 15%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 30%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 40% 10%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 55% 25%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 8%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 85% 22%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 15% 40%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 50%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 60% 45%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 38%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 5% 35%, #fff 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 12%, #fff 0%, transparent 100%);
+      animation: starsFade 90s linear infinite;
+      opacity: 0;
+    }
+    @keyframes starsFade {
+      0%, 45% { opacity: 0; }
+      55%, 88% { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+
+    /* Pixelowe chmurki */
+    .clouds {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
       pointer-events: none;
       overflow: hidden;
     }
-
     .cloud {
       position: absolute;
-      background: var(--cloud);
+      background: #fff;
       box-shadow:
-        16px 0 0 var(--cloud),
-        32px 0 0 var(--cloud),
-        48px 0 0 var(--cloud),
-        16px -16px 0 var(--cloud),
-        32px -16px 0 var(--cloud),
-        64px 0 0 var(--cloud),
-        48px -16px 0 var(--cloud);
-      width: 16px;
-      height: 16px;
+        16px 0 0 #fff, 32px 0 0 #fff, 48px 0 0 #fff, 64px 0 0 #fff,
+        16px -16px 0 #fff, 32px -16px 0 #fff, 48px -16px 0 #fff;
+      width: 16px; height: 16px;
       opacity: 0.9;
       animation: drift linear infinite;
     }
-
-    .cloud.c1 { top: 8%;  left: -120px; animation-duration: 65s; transform: scale(1.2); }
-    .cloud.c2 { top: 20%; left: -200px; animation-duration: 90s; animation-delay: -30s; transform: scale(0.9); opacity: 0.7; }
-    .cloud.c3 { top: 35%; left: -160px; animation-duration: 75s; animation-delay: -10s; transform: scale(1.4); }
-    .cloud.c4 { top: 5%;  left: -180px; animation-duration: 110s; animation-delay: -60s; transform: scale(0.8); opacity: 0.6; }
-    .cloud.c5 { top: 28%; left: -140px; animation-duration: 85s; animation-delay: -45s; transform: scale(1.1); opacity: 0.8; }
+    .cloud.c1 { top: 8%;  left: -120px; animation-duration: 75s; transform: scale(1.2); }
+    .cloud.c2 { top: 18%; left: -200px; animation-duration: 95s; animation-delay: -30s; transform: scale(0.9); opacity: 0.75; }
+    .cloud.c3 { top: 28%; left: -160px; animation-duration: 80s; animation-delay: -10s; transform: scale(1.4); }
+    .cloud.c4 { top: 6%;  left: -180px; animation-duration: 115s; animation-delay: -60s; transform: scale(0.8); opacity: 0.65; }
+    .cloud.c5 { top: 22%; left: -140px; animation-duration: 85s; animation-delay: -45s; transform: scale(1.1); opacity: 0.85; }
 
     @keyframes drift {
       from { transform: translateX(0) scale(var(--s, 1)); }
-      to   { transform: translateX(calc(100vw + 240px)) scale(var(--s, 1)); }
+      to   { transform: translateX(calc(100vw + 280px)) scale(var(--s, 1)); }
     }
 
+    /* Deszcz - pojedyncze pixelowe krople */
+    .rain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 0.8s;
+      overflow: hidden;
+    }
+    .raining .rain { opacity: 1; }
+
+    .raindrop {
+      position: absolute;
+      top: -20px;
+      width: 2px;
+      height: 10px;
+      background: linear-gradient(180deg,
+        rgba(220, 230, 250, 0) 0%,
+        rgba(220, 230, 250, 0.55) 40%,
+        rgba(235, 240, 255, 0.95) 100%);
+      transform: rotate(10deg);
+      animation: dropFall linear infinite;
+      will-change: transform;
+    }
+    @keyframes dropFall {
+      0%   { transform: translate3d(0, -10vh, 0) rotate(10deg); }
+      100% { transform: translate3d(0, 110vh, 0) rotate(10deg); }
+    }
+
+    /* Błyskawica */
+    .lightning {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+      background: rgba(255,255,255,0);
+      transition: background 0.06s;
+    }
+    .lightning.flash { background: rgba(255,255,255,0.85); }
+
+    /* Pogoda/dzień - lekka mgła która ściemnia kraj nocą */
+    .nightveil {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background: rgba(20, 20, 60, 0);
+      animation: nightveil 90s linear infinite;
+    }
+    @keyframes nightveil {
+      0%, 35%  { background: rgba(20, 20, 60, 0); }
+      60%, 85% { background: rgba(20, 20, 60, 0.25); }
+      100%     { background: rgba(20, 20, 60, 0); }
+    }
+
+    /* ===== TREŚĆ HERO ===== */
     main {
       position: relative;
-      z-index: 2;
-      flex: 1;
+      z-index: 5;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -105,7 +231,6 @@
       text-align: center;
     }
 
-    /* Tytuł */
     .logo {
       font-family: 'Press Start 2P', monospace;
       font-weight: normal;
@@ -113,24 +238,25 @@
       color: var(--yellow);
       text-shadow:
         5px 5px 0 var(--yellow-dark),
-        10px 10px 0 rgba(0,0,0,0.25);
+        10px 10px 0 rgba(0,0,0,0.3);
       letter-spacing: 3px;
       line-height: 1;
       margin-bottom: 20px;
       -webkit-font-smoothing: none;
-      font-smooth: never;
     }
 
     .tagline {
       font-size: 14px;
-      color: #2a4a78;
+      color: #fff;
       letter-spacing: 4px;
       margin-bottom: 32px;
       text-transform: uppercase;
       font-weight: 700;
+      text-shadow:
+        2px 2px 0 rgba(0,0,0,0.5),
+        0 0 12px rgba(0,0,0,0.3);
     }
 
-    /* Postacie pixel art - pasek */
     .scene {
       display: flex;
       justify-content: center;
@@ -138,25 +264,22 @@
       gap: 18px;
       margin-bottom: 28px;
       height: 80px;
-      flex-wrap: nowrap;
     }
-
     .scene svg {
       height: 80px;
       width: auto;
       image-rendering: pixelated;
       animation: bob 2.6s ease-in-out infinite;
+      filter: drop-shadow(0 2px 0 rgba(0,0,0,0.2));
     }
     .scene svg:nth-child(2) { animation-delay: .3s; }
     .scene svg:nth-child(3) { animation-delay: .6s; }
     .scene svg:nth-child(4) { animation-delay: .9s; }
-
     @keyframes bob {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-6px); }
     }
 
-    /* Karta */
     .card {
       width: 100%;
       background: var(--card);
@@ -176,14 +299,12 @@
       font-weight: 700;
     }
 
-    /* IP + Port w dwóch kolumnach */
     .server-grid {
       display: grid;
       grid-template-columns: 2fr 1fr;
       gap: 10px;
       margin-bottom: 14px;
     }
-
     @media (max-width: 460px) {
       .server-grid { grid-template-columns: 1fr; }
     }
@@ -204,7 +325,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Inter', system-ui, sans-serif;
       font-weight: 700;
       font-size: clamp(16px, 4.5vw, 20px);
       color: var(--ink);
@@ -220,15 +340,8 @@
       box-shadow: 0 3px 0 #000;
       letter-spacing: 1px;
     }
-
-    .field-value:hover {
-      background: var(--yellow);
-      color: #000;
-    }
-    .field-value:active {
-      transform: translateY(3px);
-      box-shadow: 0 0 0 #000;
-    }
+    .field-value:hover { background: var(--yellow); color: #000; }
+    .field-value:active { transform: translateY(3px); box-shadow: 0 0 0 #000; }
 
     .hint {
       font-size: 12px;
@@ -246,7 +359,6 @@
       margin-top: 14px;
       border-top: 3px solid #eee;
     }
-
     .status {
       display: inline-flex;
       align-items: center;
@@ -268,20 +380,17 @@
       50% { opacity: 0.4; }
     }
 
-    /* Instrukcja */
     .steps {
       display: flex;
       flex-direction: column;
       gap: 14px;
       text-align: left;
     }
-
     .step {
       display: flex;
       align-items: center;
       gap: 14px;
     }
-
     .step-num {
       width: 40px;
       height: 40px;
@@ -296,32 +405,43 @@
       border: 3px solid var(--card-border);
       box-shadow: 0 3px 0 #000;
     }
-
     .step-text {
       font-size: 15px;
       color: var(--ink);
-      letter-spacing: 0;
       line-height: 1.5;
       font-weight: 500;
     }
-
-    .step-text b { color: var(--ink); }
-
+    .step-text b { font-weight: 700; }
     .step-text a {
       color: var(--green-dark);
       text-decoration: none;
       border-bottom: 1px dotted var(--green-dark);
+      font-weight: 700;
     }
-    .step-text a:hover { color: var(--green); }
 
-    /* Ziemia + trawa na dole */
+    .scroll-hint {
+      margin-top: 28px;
+      font-family: 'Press Start 2P', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--yellow);
+      text-shadow:
+        2px 2px 0 var(--yellow-dark),
+        4px 4px 0 rgba(0,0,0,0.5);
+      animation: bounce 1.6s ease-in-out infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+
+    /* Ziemia */
     .ground {
       position: relative;
-      z-index: 1;
+      z-index: 4;
       height: 80px;
-      background: linear-gradient(180deg, var(--dirt) 0%, var(--dirt-dark) 100%);
+      background: linear-gradient(180deg, var(--dirt) 0%, var(--dirt-dark) 70%, #5a3f28 100%);
       width: 100%;
-      flex-shrink: 0;
     }
     .ground::before {
       content: '';
@@ -345,11 +465,163 @@
       background-repeat: repeat-x;
     }
 
+    /* ===== PODZIEMNY ŚWIAT ===== */
+    .underworld {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .layer {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Warstwy podziemne - sąsiadujące kolory się zazębiają,
+       więc przejścia są płynne, bez ostrych krawędzi */
+
+    /* Warstwa: ziemia (kontynuacja gleby) */
+    .layer-dirt {
+      height: 280px;
+      background-image:
+        radial-gradient(circle at 25% 30%, rgba(0,0,0,0.18) 2px, transparent 3px),
+        radial-gradient(circle at 75% 65%, rgba(0,0,0,0.18) 2px, transparent 3px),
+        radial-gradient(circle at 50% 85%, rgba(255,255,255,0.05) 2px, transparent 3px),
+        linear-gradient(180deg, #5a3f28 0%, #4a3525 60%, #4d4238 100%);
+      background-size: 60px 60px, 80px 80px, 50px 50px, 100% 100%;
+    }
+
+    /* Warstwa: kamień (płynnie z ziemi do deepstone) */
+    .layer-stone {
+      min-height: 720px;
+      background-image:
+        radial-gradient(circle at 30% 30%, rgba(0,0,0,0.18) 2px, transparent 3px),
+        radial-gradient(circle at 70% 60%, rgba(255,255,255,0.07) 2px, transparent 3px),
+        radial-gradient(circle at 50% 85%, rgba(0,0,0,0.15) 2px, transparent 3px),
+        linear-gradient(180deg,
+          #4d4238 0%,
+          #6a6a6a 14%,
+          #7d7d7d 45%,
+          #5a5a5a 80%,
+          #3e3e44 100%);
+      background-size: 55px 55px, 75px 75px, 65px 65px, 100% 100%;
+    }
+
+    /* Warstwa: deepslate (płynnie z kamienia w głąb) */
+    .layer-deep {
+      min-height: 720px;
+      background-image:
+        radial-gradient(circle at 30% 30%, rgba(0,0,0,0.25) 2px, transparent 3px),
+        radial-gradient(circle at 70% 60%, rgba(255,255,255,0.04) 2px, transparent 3px),
+        radial-gradient(circle at 20% 80%, rgba(0,0,0,0.2) 2px, transparent 3px),
+        linear-gradient(180deg,
+          #3e3e44 0%,
+          #2e2e34 30%,
+          #25252a 65%,
+          #1f1f24 100%);
+      background-size: 58px 58px, 78px 78px, 64px 64px, 100% 100%;
+    }
+
+    /* Warstwa: lawowa otchłań (najgłębiej) */
+    .layer-lava {
+      min-height: 560px;
+      background-image:
+        radial-gradient(circle at 30% 30%, rgba(255,90,30,0.08) 2px, transparent 3px),
+        radial-gradient(circle at 70% 60%, rgba(0,0,0,0.3) 2px, transparent 3px),
+        linear-gradient(180deg,
+          #1f1f24 0%,
+          #2a201c 40%,
+          #1f1815 80%,
+          #1a1a1a 100%);
+      background-size: 60px 60px, 80px 80px, 100% 100%;
+    }
+
+    /* Bedrock */
+    .bedrock {
+      height: 80px;
+      background:
+        linear-gradient(45deg, #1a1a1a 25%, #2a2a2a 25%, #2a2a2a 50%, #1a1a1a 50%, #1a1a1a 75%, #2a2a2a 75%, #2a2a2a 100%);
+      background-size: 32px 32px;
+    }
+
+    /* Rudy / blocki */
+    .ore {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 8px rgba(0,0,0,0.4));
+    }
+    .ore.diamond { filter: drop-shadow(0 0 14px rgba(92, 220, 222, 0.6)); animation: sparkle 2s ease-in-out infinite; }
+    .ore.emerald { filter: drop-shadow(0 0 12px rgba(60, 231, 92, 0.5)); }
+    .ore.redstone { filter: drop-shadow(0 0 10px rgba(255, 56, 56, 0.5)); }
+
+    @keyframes sparkle {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(92, 220, 222, 0.4)); }
+      50% { filter: drop-shadow(0 0 18px rgba(92, 220, 222, 0.9)); }
+    }
+
+    /* Moby */
+    .mob {
+      position: absolute;
+      width: 56px;
+      height: auto;
+      image-rendering: pixelated;
+      animation: mobBob 2.2s ease-in-out infinite;
+      filter: drop-shadow(0 3px 0 rgba(0,0,0,0.5));
+    }
+    .mob.large { width: 72px; }
+    .mob.tall { width: 48px; }
+    @keyframes mobBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    /* Lawa - kałuże */
+    .lava-pool {
+      position: absolute;
+      height: 24px;
+      background:
+        linear-gradient(180deg, var(--lava-bright) 0%, var(--lava) 50%, #c93800 100%);
+      box-shadow:
+        0 0 32px rgba(255, 122, 28, 0.6),
+        inset 0 4px 0 rgba(255, 235, 100, 0.5);
+      animation: lavaPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes lavaPulse {
+      0%, 100% { box-shadow: 0 0 28px rgba(255, 122, 28, 0.5), inset 0 4px 0 rgba(255, 235, 100, 0.4); }
+      50% { box-shadow: 0 0 44px rgba(255, 122, 28, 0.85), inset 0 4px 0 rgba(255, 235, 100, 0.7); }
+    }
+
+    /* Pochodnie */
+    .torch {
+      position: absolute;
+      width: 12px;
+      height: 32px;
+      background: linear-gradient(180deg, #c87a3a 0%, #7a4823 100%);
+      box-shadow: 0 0 24px rgba(255, 180, 60, 0.6);
+    }
+    .torch::before {
+      content: '';
+      position: absolute;
+      top: -10px;
+      left: -4px;
+      width: 20px;
+      height: 14px;
+      background: radial-gradient(ellipse at center, #ffe066 0%, #ff9c2a 60%, transparent 70%);
+      animation: flame 0.4s ease-in-out infinite alternate;
+    }
+    @keyframes flame {
+      from { transform: scale(1); opacity: 0.95; }
+      to { transform: scale(1.15); opacity: 1; }
+    }
+
     /* Toast */
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 120px;
+      bottom: 30px;
       transform: translateX(-50%);
       background: var(--green);
       border: 3px solid var(--card-border);
@@ -364,7 +636,7 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-      transition: opacity .2s ease-out, transform .25s ease-out, visibility .2s;
+      transition: opacity .2s, transform .25s ease-out, visibility .2s;
     }
     .toast.show {
       opacity: 1;
@@ -372,7 +644,7 @@
       transform: translateX(-50%) translateY(-8px);
     }
 
-    /* Mobile - obetnij boki */
+    /* Mobile */
     @media (max-width: 480px) {
       main { padding: 28px 8px 64px; }
       .card { padding: 20px 12px; }
@@ -382,148 +654,288 @@
       .scene { gap: 10px; height: 64px; }
       .scene svg { height: 64px; }
       .logo { text-shadow: 4px 4px 0 var(--yellow-dark), 8px 8px 0 rgba(0,0,0,0.25); }
+      .depth-label { font-size: 11px; padding: 8px 14px; }
+      .ore { width: 28px; height: 28px; }
+      .mob { width: 44px; }
+      .mob.large { width: 56px; }
+      .mob.tall { width: 38px; }
     }
   </style>
 </head>
 <body>
-  <div class="clouds" aria-hidden="true">
-    <div class="cloud c1"></div>
-    <div class="cloud c2"></div>
-    <div class="cloud c3"></div>
-    <div class="cloud c4"></div>
-    <div class="cloud c5"></div>
-  </div>
-
-  <main>
-    <h1 class="logo">WOJTIKSOWO</h1>
-    <p class="tagline">PRYWATNY SERWER MINECRAFT</p>
-
-    <!-- Postacie pixel art -->
-    <div class="scene" aria-hidden="true">
-      <!-- STEVE -->
-      <svg viewBox="0 0 10 16" shape-rendering="crispEdges">
-        <!-- głowa -->
-        <rect x="2" y="0" width="6" height="6" fill="#a06f4a"/>
-        <rect x="2" y="0" width="6" height="2" fill="#4d3a26"/>
-        <rect x="3" y="2" width="1" height="1" fill="#fff"/>
-        <rect x="4" y="2" width="1" height="1" fill="#3a6ea5"/>
-        <rect x="6" y="2" width="1" height="1" fill="#fff"/>
-        <rect x="7" y="2" width="1" height="1" fill="#3a6ea5"/>
-        <rect x="3" y="4" width="4" height="1" fill="#7a4e2e"/>
-        <!-- ciało -->
-        <rect x="3" y="6" width="4" height="5" fill="#3ab4d6"/>
-        <rect x="2" y="6" width="1" height="5" fill="#a06f4a"/>
-        <rect x="7" y="6" width="1" height="5" fill="#a06f4a"/>
-        <!-- nogi -->
-        <rect x="3" y="11" width="2" height="5" fill="#2a3f7a"/>
-        <rect x="5" y="11" width="2" height="5" fill="#2a3f7a"/>
-      </svg>
-
-      <!-- CREEPER -->
-      <svg viewBox="0 0 10 16" shape-rendering="crispEdges">
-        <!-- głowa -->
-        <rect x="2" y="0" width="6" height="6" fill="#5cb84a"/>
-        <rect x="3" y="2" width="1" height="2" fill="#000"/>
-        <rect x="6" y="2" width="1" height="2" fill="#000"/>
-        <rect x="4" y="4" width="2" height="1" fill="#000"/>
-        <rect x="4" y="5" width="1" height="1" fill="#000"/>
-        <rect x="5" y="5" width="1" height="1" fill="#000"/>
-        <!-- ciało -->
-        <rect x="3" y="6" width="4" height="5" fill="#5cb84a"/>
-        <!-- nogi -->
-        <rect x="3" y="11" width="2" height="5" fill="#5cb84a"/>
-        <rect x="5" y="11" width="2" height="5" fill="#5cb84a"/>
-        <!-- detale (ciemniejsze pixele) -->
-        <rect x="2" y="0" width="1" height="6" fill="#4aa83a"/>
-        <rect x="2" y="6" width="1" height="2" fill="#4aa83a"/>
-      </svg>
-
-      <!-- ŚWINKA -->
-      <svg viewBox="0 0 14 12" shape-rendering="crispEdges">
-        <!-- ciało -->
-        <rect x="2" y="3" width="10" height="6" fill="#f5a8b8"/>
-        <!-- głowa -->
-        <rect x="10" y="2" width="4" height="5" fill="#f5a8b8"/>
-        <!-- nos -->
-        <rect x="13" y="4" width="1" height="2" fill="#d68497"/>
-        <!-- oko -->
-        <rect x="11" y="3" width="1" height="1" fill="#000"/>
-        <!-- nogi -->
-        <rect x="3" y="9" width="2" height="3" fill="#f5a8b8"/>
-        <rect x="9" y="9" width="2" height="3" fill="#f5a8b8"/>
-        <!-- ogon -->
-        <rect x="1" y="4" width="1" height="2" fill="#f5a8b8"/>
-        <!-- detale ciemniejsze -->
-        <rect x="2" y="3" width="10" height="1" fill="#e493a5"/>
-      </svg>
-
-      <!-- BLOK TRAWY -->
-      <svg viewBox="0 0 12 12" shape-rendering="crispEdges">
-        <!-- trawa góra -->
-        <rect x="0" y="0" width="12" height="3" fill="#6aad42"/>
-        <rect x="0" y="0" width="12" height="1" fill="#88c95a"/>
-        <rect x="1" y="2" width="1" height="1" fill="#88c95a"/>
-        <rect x="4" y="2" width="1" height="1" fill="#88c95a"/>
-        <rect x="8" y="2" width="1" height="1" fill="#88c95a"/>
-        <!-- ziemia -->
-        <rect x="0" y="3" width="12" height="9" fill="#8a6240"/>
-        <rect x="2" y="5" width="2" height="1" fill="#6e4d33"/>
-        <rect x="7" y="4" width="1" height="2" fill="#6e4d33"/>
-        <rect x="5" y="8" width="2" height="1" fill="#6e4d33"/>
-        <rect x="9" y="7" width="2" height="2" fill="#6e4d33"/>
-        <rect x="1" y="9" width="1" height="2" fill="#6e4d33"/>
-      </svg>
+  <section class="sky">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="sun" aria-hidden="true"></div>
+    <div class="moon" aria-hidden="true"></div>
+    <div class="clouds" aria-hidden="true">
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+      <div class="cloud c3"></div>
+      <div class="cloud c4"></div>
+      <div class="cloud c5"></div>
     </div>
+    <div class="rain" aria-hidden="true"></div>
+    <div class="nightveil" aria-hidden="true"></div>
+    <div class="lightning" id="lightning" aria-hidden="true"></div>
 
-    <!-- Karta: Adres serwera -->
-    <div class="card">
-      <p class="card-title">ADRES SERWERA</p>
+    <main>
+      <h1 class="logo">WOJTIKSOWO</h1>
+      <p class="tagline">PRYWATNY SERWER MINECRAFT</p>
 
-      <div class="server-grid">
-        <div class="field">
-          <span class="field-label">IP</span>
-          <div class="field-value" data-copy="141.227.165.37">141.227.165.37</div>
+      <div class="scene" aria-hidden="true">
+        <!-- STEVE -->
+        <svg viewBox="0 0 10 16" shape-rendering="crispEdges">
+          <rect x="2" y="0" width="6" height="6" fill="#a06f4a"/>
+          <rect x="2" y="0" width="6" height="2" fill="#4d3a26"/>
+          <rect x="3" y="2" width="1" height="1" fill="#fff"/>
+          <rect x="4" y="2" width="1" height="1" fill="#3a6ea5"/>
+          <rect x="6" y="2" width="1" height="1" fill="#fff"/>
+          <rect x="7" y="2" width="1" height="1" fill="#3a6ea5"/>
+          <rect x="3" y="4" width="4" height="1" fill="#7a4e2e"/>
+          <rect x="3" y="6" width="4" height="5" fill="#3ab4d6"/>
+          <rect x="2" y="6" width="1" height="5" fill="#a06f4a"/>
+          <rect x="7" y="6" width="1" height="5" fill="#a06f4a"/>
+          <rect x="3" y="11" width="2" height="5" fill="#2a3f7a"/>
+          <rect x="5" y="11" width="2" height="5" fill="#2a3f7a"/>
+        </svg>
+        <!-- CREEPER -->
+        <svg viewBox="0 0 10 16" shape-rendering="crispEdges">
+          <rect x="2" y="0" width="6" height="6" fill="#5cb84a"/>
+          <rect x="3" y="2" width="1" height="2" fill="#000"/>
+          <rect x="6" y="2" width="1" height="2" fill="#000"/>
+          <rect x="4" y="4" width="2" height="1" fill="#000"/>
+          <rect x="4" y="5" width="1" height="1" fill="#000"/>
+          <rect x="5" y="5" width="1" height="1" fill="#000"/>
+          <rect x="3" y="6" width="4" height="5" fill="#5cb84a"/>
+          <rect x="3" y="11" width="2" height="5" fill="#5cb84a"/>
+          <rect x="5" y="11" width="2" height="5" fill="#5cb84a"/>
+          <rect x="2" y="0" width="1" height="6" fill="#4aa83a"/>
+          <rect x="2" y="6" width="1" height="2" fill="#4aa83a"/>
+        </svg>
+        <!-- ŚWINKA -->
+        <svg viewBox="0 0 14 12" shape-rendering="crispEdges">
+          <rect x="2" y="3" width="10" height="6" fill="#f5a8b8"/>
+          <rect x="10" y="2" width="4" height="5" fill="#f5a8b8"/>
+          <rect x="13" y="4" width="1" height="2" fill="#d68497"/>
+          <rect x="11" y="3" width="1" height="1" fill="#000"/>
+          <rect x="3" y="9" width="2" height="3" fill="#f5a8b8"/>
+          <rect x="9" y="9" width="2" height="3" fill="#f5a8b8"/>
+          <rect x="1" y="4" width="1" height="2" fill="#f5a8b8"/>
+          <rect x="2" y="3" width="10" height="1" fill="#e493a5"/>
+        </svg>
+        <!-- BLOK TRAWY -->
+        <svg viewBox="0 0 12 12" shape-rendering="crispEdges">
+          <rect x="0" y="0" width="12" height="3" fill="#6aad42"/>
+          <rect x="0" y="0" width="12" height="1" fill="#88c95a"/>
+          <rect x="1" y="2" width="1" height="1" fill="#88c95a"/>
+          <rect x="4" y="2" width="1" height="1" fill="#88c95a"/>
+          <rect x="8" y="2" width="1" height="1" fill="#88c95a"/>
+          <rect x="0" y="3" width="12" height="9" fill="#8a6240"/>
+          <rect x="2" y="5" width="2" height="1" fill="#6e4d33"/>
+          <rect x="7" y="4" width="1" height="2" fill="#6e4d33"/>
+          <rect x="5" y="8" width="2" height="1" fill="#6e4d33"/>
+          <rect x="9" y="7" width="2" height="2" fill="#6e4d33"/>
+          <rect x="1" y="9" width="1" height="2" fill="#6e4d33"/>
+        </svg>
+      </div>
+
+      <div class="card">
+        <p class="card-title">ADRES SERWERA</p>
+        <div class="server-grid">
+          <div class="field">
+            <span class="field-label">IP</span>
+            <div class="field-value" data-copy="141.227.165.37">141.227.165.37</div>
+          </div>
+          <div class="field">
+            <span class="field-label">PORT</span>
+            <div class="field-value" data-copy="25565">25565</div>
+          </div>
         </div>
-        <div class="field">
-          <span class="field-label">PORT</span>
-          <div class="field-value" data-copy="25565">25565</div>
+        <p class="hint">KLIKNIJ POLE, ABY SKOPIOWAĆ</p>
+        <div class="status-row">
+          <div class="status">
+            <span class="dot"></span>
+            <span>JAVA 1.21.11 · ONLINE</span>
+          </div>
         </div>
       </div>
-      <p class="hint">KLIKNIJ POLE, ABY SKOPIOWAĆ</p>
 
-      <div class="status-row">
-        <div class="status">
-          <span class="dot"></span>
-          <span>JAVA 1.21.11 · ONLINE</span>
+      <div class="card">
+        <p class="card-title">JAK DOŁĄCZYĆ</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-text">Pobierz <b>Minecraft Java Edition</b> z <a href="https://www.minecraft.net" target="_blank" rel="noopener">minecraft.net</a></div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-text">W grze: <b>Multiplayer → Add Server</b>, wpisz IP i port</div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-text">Podaj <b>Wojtkowi</b> swoją nazwę gracza, żeby dodał Cię do whitelist</div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <!-- Karta: Jak dołączyć -->
-    <div class="card">
-      <p class="card-title">JAK DOŁĄCZYĆ</p>
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <div class="step-text">Pobierz <b>Minecraft Java Edition</b> z <a href="https://www.minecraft.net" target="_blank" rel="noopener">minecraft.net</a></div>
-        </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <div class="step-text">W grze: <b>Multiplayer → Add Server</b>, wpisz IP i port</div>
-        </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <div class="step-text">Podaj <b>Wojtkowi</b> swoją nazwę gracza, żeby dodał Cię do whitelist</div>
-        </div>
-      </div>
-    </div>
-  </main>
+      <p class="scroll-hint">↓ ZEJDŹ POD ZIEMIĘ ↓</p>
+    </main>
+  </section>
 
   <div class="ground"></div>
 
+  <!-- PODZIEMNY ŚWIAT -->
+  <section class="underworld" id="underworld">
+    <div class="layer layer-dirt" data-layer="dirt"></div>
+    <div class="layer layer-stone" data-layer="stone"></div>
+    <div class="layer layer-deep" data-layer="deep"></div>
+    <div class="layer layer-lava" data-layer="lava"></div>
+    <div class="bedrock"></div>
+  </section>
+
   <div class="toast" id="toast">SKOPIOWANO!</div>
 
+  <!-- Szablony SVG dla rud i mobów -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- COAL -->
+      <symbol id="ore-coal" viewBox="0 0 8 8">
+        <rect width="8" height="8" fill="#7d7d7d"/>
+        <rect x="0" y="0" width="8" height="1" fill="#9a9a9a"/>
+        <rect x="1" y="1" width="2" height="2" fill="#1a1a1a"/>
+        <rect x="5" y="2" width="2" height="2" fill="#1a1a1a"/>
+        <rect x="3" y="5" width="2" height="2" fill="#1a1a1a"/>
+      </symbol>
+      <!-- IRON -->
+      <symbol id="ore-iron" viewBox="0 0 8 8">
+        <rect width="8" height="8" fill="#7d7d7d"/>
+        <rect x="0" y="0" width="8" height="1" fill="#9a9a9a"/>
+        <rect x="1" y="1" width="2" height="2" fill="#d8af7a"/>
+        <rect x="5" y="3" width="2" height="2" fill="#d8af7a"/>
+        <rect x="2" y="5" width="2" height="2" fill="#c8956a"/>
+      </symbol>
+      <!-- GOLD -->
+      <symbol id="ore-gold" viewBox="0 0 8 8">
+        <rect width="8" height="8" fill="#3a3a3e"/>
+        <rect x="0" y="0" width="8" height="1" fill="#55555a"/>
+        <rect x="1" y="2" width="3" height="2" fill="#fcdc5f"/>
+        <rect x="5" y="1" width="2" height="2" fill="#fcdc5f"/>
+        <rect x="3" y="5" width="2" height="2" fill="#e8c038"/>
+      </symbol>
+      <!-- DIAMOND -->
+      <symbol id="ore-diamond" viewBox="0 0 8 8">
+        <rect width="8" height="8" fill="#3a3a3e"/>
+        <rect x="0" y="0" width="8" height="1" fill="#55555a"/>
+        <rect x="1" y="2" width="2" height="2" fill="#5cdcde"/>
+        <rect x="5" y="2" width="2" height="2" fill="#5cdcde"/>
+        <rect x="3" y="5" width="2" height="2" fill="#7aedef"/>
+      </symbol>
+      <!-- REDSTONE -->
+      <symbol id="ore-redstone" viewBox="0 0 8 8">
+        <rect width="8" height="8" fill="#7d7d7d"/>
+        <rect x="0" y="0" width="8" height="1" fill="#9a9a9a"/>
+        <rect x="1" y="1" width="2" height="2" fill="#ff3838"/>
+        <rect x="5" y="2" width="2" height="2" fill="#ff3838"/>
+        <rect x="2" y="5" width="3" height="2" fill="#cc2222"/>
+      </symbol>
+      <!-- LAPIS -->
+      <symbol id="ore-lapis" viewBox="0 0 8 8">
+        <rect width="8" height="8" fill="#7d7d7d"/>
+        <rect x="0" y="0" width="8" height="1" fill="#9a9a9a"/>
+        <rect x="1" y="2" width="2" height="2" fill="#3a5eb8"/>
+        <rect x="5" y="1" width="2" height="2" fill="#3a5eb8"/>
+        <rect x="2" y="5" width="2" height="2" fill="#2a4a98"/>
+      </symbol>
+      <!-- EMERALD -->
+      <symbol id="ore-emerald" viewBox="0 0 8 8">
+        <rect width="8" height="8" fill="#3a3a3e"/>
+        <rect x="0" y="0" width="8" height="1" fill="#55555a"/>
+        <rect x="1" y="2" width="2" height="2" fill="#3ce75c"/>
+        <rect x="5" y="3" width="2" height="2" fill="#3ce75c"/>
+        <rect x="2" y="5" width="2" height="2" fill="#2bc744"/>
+      </symbol>
+
+      <!-- ZOMBIE -->
+      <symbol id="mob-zombie" viewBox="0 0 10 16">
+        <rect x="2" y="0" width="6" height="6" fill="#5b8a3a"/>
+        <rect x="2" y="0" width="6" height="2" fill="#3d5e22"/>
+        <rect x="3" y="2" width="1" height="1" fill="#1f3a1a"/>
+        <rect x="6" y="2" width="1" height="1" fill="#1f3a1a"/>
+        <rect x="4" y="4" width="2" height="1" fill="#1f3a1a"/>
+        <rect x="3" y="6" width="4" height="5" fill="#3a5eb8"/>
+        <rect x="0" y="6" width="2" height="5" fill="#5b8a3a"/>
+        <rect x="8" y="6" width="2" height="5" fill="#5b8a3a"/>
+        <rect x="3" y="11" width="2" height="5" fill="#2a3f7a"/>
+        <rect x="5" y="11" width="2" height="5" fill="#2a3f7a"/>
+      </symbol>
+      <!-- SKELETON -->
+      <symbol id="mob-skeleton" viewBox="0 0 10 16">
+        <rect x="2" y="0" width="6" height="6" fill="#e8e8e8"/>
+        <rect x="3" y="2" width="1" height="2" fill="#000"/>
+        <rect x="6" y="2" width="1" height="2" fill="#000"/>
+        <rect x="4" y="4" width="2" height="1" fill="#000"/>
+        <rect x="3" y="6" width="4" height="5" fill="#d0d0d0"/>
+        <rect x="0" y="6" width="2" height="5" fill="#e8e8e8"/>
+        <rect x="8" y="6" width="2" height="5" fill="#e8e8e8"/>
+        <rect x="3" y="11" width="2" height="5" fill="#bababa"/>
+        <rect x="5" y="11" width="2" height="5" fill="#bababa"/>
+        <!-- łuk -->
+        <rect x="9" y="6" width="1" height="6" fill="#7a4823"/>
+      </symbol>
+      <!-- SPIDER -->
+      <symbol id="mob-spider" viewBox="0 0 14 10">
+        <rect x="3" y="3" width="8" height="4" fill="#3a2618"/>
+        <rect x="3" y="3" width="8" height="1" fill="#5a3e28"/>
+        <rect x="9" y="2" width="3" height="3" fill="#2a1a10"/>
+        <rect x="10" y="3" width="1" height="1" fill="#ff3838"/>
+        <rect x="11" y="3" width="1" height="1" fill="#ff3838"/>
+        <!-- nogi -->
+        <rect x="1" y="2" width="2" height="1" fill="#2a1a10"/>
+        <rect x="0" y="1" width="2" height="1" fill="#2a1a10"/>
+        <rect x="1" y="7" width="2" height="1" fill="#2a1a10"/>
+        <rect x="0" y="8" width="2" height="1" fill="#2a1a10"/>
+        <rect x="4" y="0" width="1" height="3" fill="#2a1a10"/>
+        <rect x="4" y="7" width="1" height="3" fill="#2a1a10"/>
+        <rect x="7" y="0" width="1" height="3" fill="#2a1a10"/>
+        <rect x="7" y="7" width="1" height="3" fill="#2a1a10"/>
+      </symbol>
+      <!-- ENDERMAN -->
+      <symbol id="mob-enderman" viewBox="0 0 10 20">
+        <rect x="3" y="0" width="4" height="5" fill="#0a0a0a"/>
+        <rect x="3" y="2" width="1" height="1" fill="#c98aff"/>
+        <rect x="6" y="2" width="1" height="1" fill="#c98aff"/>
+        <rect x="4" y="5" width="2" height="9" fill="#0a0a0a"/>
+        <rect x="2" y="5" width="2" height="10" fill="#0a0a0a"/>
+        <rect x="6" y="5" width="2" height="10" fill="#0a0a0a"/>
+        <rect x="3" y="14" width="2" height="6" fill="#0a0a0a"/>
+        <rect x="5" y="14" width="2" height="6" fill="#0a0a0a"/>
+      </symbol>
+      <!-- BAT -->
+      <symbol id="mob-bat" viewBox="0 0 14 8">
+        <rect x="6" y="2" width="2" height="3" fill="#3a2a3a"/>
+        <rect x="6" y="2" width="1" height="1" fill="#ff3838"/>
+        <rect x="7" y="2" width="1" height="1" fill="#ff3838"/>
+        <rect x="3" y="3" width="3" height="2" fill="#3a2a3a"/>
+        <rect x="8" y="3" width="3" height="2" fill="#3a2a3a"/>
+        <rect x="1" y="2" width="2" height="1" fill="#3a2a3a"/>
+        <rect x="11" y="2" width="2" height="1" fill="#3a2a3a"/>
+        <rect x="0" y="1" width="1" height="2" fill="#3a2a3a"/>
+        <rect x="13" y="1" width="1" height="2" fill="#3a2a3a"/>
+      </symbol>
+      <!-- SLIME -->
+      <symbol id="mob-slime" viewBox="0 0 10 8">
+        <rect x="1" y="2" width="8" height="5" fill="#5cdc6a"/>
+        <rect x="2" y="1" width="6" height="1" fill="#5cdc6a"/>
+        <rect x="1" y="2" width="8" height="1" fill="#86eb8e" opacity="0.6"/>
+        <rect x="3" y="3" width="1" height="1" fill="#000"/>
+        <rect x="6" y="3" width="1" height="1" fill="#000"/>
+        <rect x="4" y="5" width="2" height="1" fill="#3a8a42"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <script>
+    // Kopiowanie IP/Port
     document.querySelectorAll('.field-value').forEach(el => {
       el.addEventListener('click', () => {
         const text = el.getAttribute('data-copy');
@@ -541,6 +953,160 @@
         });
       });
     });
+
+    // ===== POGODA: deszcz + błyskawice =====
+    const sky = document.querySelector('.sky');
+    const lightning = document.getElementById('lightning');
+    const rainEl = document.querySelector('.rain');
+
+    // Wygeneruj indywidualne krople deszczu (jak w Minecraft)
+    (function spawnRain() {
+      const count = 110;
+      for (let i = 0; i < count; i++) {
+        const d = document.createElement('div');
+        d.className = 'raindrop';
+        d.style.left = (Math.random() * 102) + '%';
+        const duration = 0.45 + Math.random() * 0.35;
+        d.style.animationDuration = duration + 's';
+        d.style.animationDelay = (-Math.random() * duration * 2) + 's';
+        const h = 5 + Math.floor(Math.random() * 9);
+        d.style.height = h + 'px';
+        d.style.width = (Math.random() < 0.25 ? 1 : 2) + 'px';
+        d.style.opacity = (0.55 + Math.random() * 0.45).toFixed(2);
+        rainEl.appendChild(d);
+      }
+    })();
+
+    function startWeather() {
+      let first = true;
+      function cycle() {
+        // pierwszy raz - zawsze pada (żeby pokazać efekt); potem 55% szans
+        const willRain = first || Math.random() < 0.55;
+        first = false;
+        if (willRain) {
+          sky.classList.add('raining');
+          const duration = 14000 + Math.random() * 16000;
+          const flashCount = 1 + Math.floor(Math.random() * 4);
+          for (let i = 0; i < flashCount; i++) {
+            setTimeout(() => {
+              lightning.classList.add('flash');
+              setTimeout(() => lightning.classList.remove('flash'), 70);
+              setTimeout(() => lightning.classList.add('flash'), 130);
+              setTimeout(() => lightning.classList.remove('flash'), 210);
+            }, 2000 + Math.random() * (duration - 3000));
+          }
+          setTimeout(() => sky.classList.remove('raining'), duration);
+          setTimeout(cycle, duration + 8000 + Math.random() * 16000);
+        } else {
+          setTimeout(cycle, 12000 + Math.random() * 18000);
+        }
+      }
+      setTimeout(cycle, 5000);
+    }
+    startWeather();
+
+    // ===== PODZIEMNY ŚWIAT: rozsiej rudy i moby =====
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+    function rint(min, max) { return Math.floor(rand(min, max + 1)); }
+
+    const VIEWBOXES = {
+      'ore-coal': '0 0 8 8',
+      'ore-iron': '0 0 8 8',
+      'ore-gold': '0 0 8 8',
+      'ore-diamond': '0 0 8 8',
+      'ore-redstone': '0 0 8 8',
+      'ore-lapis': '0 0 8 8',
+      'ore-emerald': '0 0 8 8',
+      'mob-zombie': '0 0 10 16',
+      'mob-skeleton': '0 0 10 16',
+      'mob-spider': '0 0 14 10',
+      'mob-enderman': '0 0 10 20',
+      'mob-bat': '0 0 14 8',
+      'mob-slime': '0 0 10 8',
+    };
+
+    function spawn(layerSelector, type, kind, count, opts = {}) {
+      const layer = document.querySelector(layerSelector);
+      if (!layer) return;
+      const minTop = opts.minTop ?? 60;
+      const maxTopPct = opts.maxTopPct ?? 92;
+      const h = layer.offsetHeight || 600;
+      const id = `${type}-${kind}`;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        el.setAttribute('class', `${type} ${kind}`);
+        el.setAttribute('viewBox', VIEWBOXES[id] || '0 0 10 10');
+        el.setAttribute('shape-rendering', 'crispEdges');
+        if (opts.extraClass) el.classList.add(opts.extraClass);
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', `#${id}`);
+        use.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', `#${id}`);
+        el.appendChild(use);
+        el.style.left = rand(2, 90) + '%';
+        el.style.top = rand((minTop / h) * 100, maxTopPct) + '%';
+        el.style.animationDelay = rand(0, 2) + 's';
+        layer.appendChild(el);
+      }
+    }
+
+    function spawnTorches(layerSelector, count) {
+      const layer = document.querySelector(layerSelector);
+      if (!layer) return;
+      for (let i = 0; i < count; i++) {
+        const t = document.createElement('div');
+        t.className = 'torch';
+        t.style.left = rand(4, 94) + '%';
+        t.style.top = rand(10, 88) + '%';
+        layer.appendChild(t);
+      }
+    }
+
+    function spawnLava(layerSelector, count) {
+      const layer = document.querySelector(layerSelector);
+      if (!layer) return;
+      for (let i = 0; i < count; i++) {
+        const l = document.createElement('div');
+        l.className = 'lava-pool';
+        const width = rint(80, 220);
+        l.style.width = width + 'px';
+        l.style.left = rand(2, 92 - width / (layer.offsetWidth || window.innerWidth) * 100) + '%';
+        l.style.bottom = rand(10, 80) + '%';
+        layer.appendChild(l);
+      }
+    }
+
+    // Warstwa: ziemia (płytka kopalnia)
+    spawn('.layer-dirt', 'ore', 'coal', 4, { minTop: 30, maxTopPct: 85 });
+
+    // Warstwa: kamień
+    spawn('.layer-stone', 'ore', 'coal', 14, { minTop: 100 });
+    spawn('.layer-stone', 'ore', 'iron', 10, { minTop: 100 });
+    spawn('.layer-stone', 'ore', 'lapis', 5, { minTop: 200 });
+    spawn('.layer-stone', 'ore', 'redstone', 4, { minTop: 400 });
+    spawn('.layer-stone', 'mob', 'zombie', 2, { minTop: 200 });
+    spawn('.layer-stone', 'mob', 'spider', 2, { minTop: 250, extraClass: 'large' });
+    spawn('.layer-stone', 'mob', 'bat', 2, { minTop: 100, extraClass: 'large' });
+    spawnTorches('.layer-stone', 5);
+    spawnLava('.layer-stone', 1);
+
+    // Warstwa: deepslate
+    spawn('.layer-deep', 'ore', 'gold', 8, { minTop: 80 });
+    spawn('.layer-deep', 'ore', 'diamond', 7, { minTop: 150 });
+    spawn('.layer-deep', 'ore', 'redstone', 5, { minTop: 100 });
+    spawn('.layer-deep', 'ore', 'emerald', 3, { minTop: 200 });
+    spawn('.layer-deep', 'mob', 'skeleton', 2, { minTop: 150 });
+    spawn('.layer-deep', 'mob', 'spider', 1, { minTop: 200, extraClass: 'large' });
+    spawn('.layer-deep', 'mob', 'slime', 2, { minTop: 250, extraClass: 'large' });
+    spawnTorches('.layer-deep', 5);
+    spawnLava('.layer-deep', 2);
+
+    // Warstwa: lawowa otchłań
+    spawn('.layer-lava', 'ore', 'diamond', 4, { minTop: 80 });
+    spawn('.layer-lava', 'ore', 'gold', 3, { minTop: 80 });
+    spawn('.layer-lava', 'mob', 'enderman', 2, { minTop: 80, extraClass: 'tall' });
+    spawn('.layer-lava', 'mob', 'skeleton', 1, { minTop: 150 });
+    spawnLava('.layer-lava', 3);
+    spawnTorches('.layer-lava', 3);
   </script>
 </body>
 </html>
